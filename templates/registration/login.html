@@ -1,0 +1,188 @@
+{% load static %}
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Billings - RAD</title>
+
+  <!-- Use your global app.css -->
+  <link rel="stylesheet" href="{% static 'billing/app.css' %}">
+
+  <style>
+    /* Login-only layout (kept here so it doesn't affect other pages) */
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background:
+        linear-gradient(180deg, rgba(10,15,30,.55), rgba(10,15,30,.55)),
+        url("{% static 'billing/login-bg.jpg' %}") center/cover no-repeat;
+    }
+
+    .login-wrap{
+      width: min(980px, 92vw);
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .brand-panel{
+      border-radius: 24px;
+      padding: 28px;
+      color: #fff;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.16);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 18px 50px rgba(0,0,0,.35);
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+    }
+
+    .brand-title{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      font-weight:800;
+      letter-spacing:.2px;
+      font-size: 24px;
+    }
+
+    .brand-sub{
+      opacity:.9;
+      margin-top: 10px;
+      line-height: 1.4;
+      max-width: 42ch;
+    }
+
+    .login-card{
+      border-radius: 24px;
+      padding: 26px;
+      background: rgba(255,255,255,.14);
+      border: 1px solid rgba(255,255,255,.22);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 18px 50px rgba(0,0,0,.35);
+      color: #fff;
+    }
+
+    .login-card h1{
+      margin: 0 0 6px 0;
+      font-size: 28px;
+      font-weight: 800;
+    }
+
+    .login-card .muted{
+      opacity:.85;
+      margin-bottom: 16px;
+      font-size: 14px;
+    }
+
+    .field{
+      margin: 12px 0;
+    }
+    label{
+      display:block;
+      font-size: 14px;
+      opacity:.92;
+      margin-bottom: 6px;
+    }
+    input[type="text"], input[type="password"]{
+      width: 100%;
+      padding: 12px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.25);
+      outline: none;
+      background: rgba(20,25,45,.35);
+      color: #fff;
+    }
+    input::placeholder{ color: rgba(255,255,255,.6); }
+
+    .btn-primary{
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 0;
+      cursor: pointer;
+      font-weight: 700;
+      background: rgba(85, 140, 255, .92);
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(20,60,160,.35);
+      margin-top: 10px;
+    }
+    .btn-primary:hover{ filter: brightness(1.04); }
+
+    .errors{
+      background: rgba(255, 80, 80, .18);
+      border: 1px solid rgba(255, 80, 80, .35);
+      padding: 10px 12px;
+      border-radius: 14px;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+
+    @media (max-width: 860px){
+      .login-wrap{ grid-template-columns: 1fr; }
+      .brand-panel{ display:none; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="login-wrap">
+    <div class="brand-panel">
+      <div>
+        <div class="brand-title">
+          <span style="display:inline-flex;width:12px;height:12px;border-radius:999px;background:#7aa6ff;"></span>
+          Track the Bills
+        </div>
+        <div class="brand-sub">
+          Riyadh Al-Dana — Trading & Contracting Co. Ltd.
+        </div>
+      </div>
+      <div style="opacity:.9;font-size:13px;">
+        Vehicle & manpower expenses tracking — fast search, clean imports, solid reports.
+      </div>
+    </div>
+
+    <div class="login-card">
+      <h1>Login</h1>
+      <div class="muted">Use your TrackBills credentials</div>
+
+      {% if form.errors %}
+        <div class="errors">Invalid username or password.</div>
+      {% endif %}
+
+      <form method="post">
+        {% csrf_token %}
+
+        <div class="field">
+          <label for="id_username">Username</label>
+          {{ form.username }}
+        </div>
+
+        <div class="field">
+          <label for="id_password">Password</label>
+          {{ form.password }}
+        </div>
+
+        <button class="btn-primary" type="submit">LOGIN</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Make Django default inputs look right (adds placeholder + removes ugly width issues)
+    (function () {
+      const u = document.getElementById("id_username");
+      const p = document.getElementById("id_password");
+      if (u) { u.placeholder = "Username"; u.autocomplete = "username"; }
+      if (p) { p.placeholder = "Password"; p.autocomplete = "current-password"; }
+    })();
+  </script>
+</body>
+</html>

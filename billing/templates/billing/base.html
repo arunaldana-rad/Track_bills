@@ -1,0 +1,41 @@
+{% load static %}
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{% block title %}TrackBills{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'billing/app.css' %}">
+    {% block extra_head %}{% endblock %}
+  </head>
+
+  <body class="{% block body_class %}page-default{% endblock %}">
+    <div class="app-bg {% block page_bg_class %}{% endblock %}">
+      <div class="topbar">
+        <div class="topbar-inner">
+          <div class="brand">
+            <span class="logo-dot"></span>
+            <span>TrackBills</span>
+          </div>
+
+          <div class="top-actions">
+            {% if request.user.is_authenticated %}
+              <a class="btn btn-primary" href="{% url 'dashboard' %}">🏠 Home</a>
+              <span class="pill">👤 {{ request.user.username }}</span>
+
+              <form method="post" action="{% url 'logout' %}" style="margin:0;">
+                {% csrf_token %}
+                <button class="btn btn-danger" type="submit">Logout</button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="container">
+        {% block content %}{% endblock %}
+      </div>
+    </div>
+  </body>
+</html>

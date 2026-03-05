@@ -1,0 +1,66 @@
+{% extends "billing/base.html" %}
+
+{% block title %}Bills{% endblock %}
+
+{% block extra_css %}
+<style>
+  .row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  input, select { padding: 6px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; background:#fff; }
+  th, td { border: 1px solid #ddd; padding: 8px; }
+  th { background: #f5f5f5; text-align: left; }
+  .pagination { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .hint { color: #666; font-size: 13px; }
+</style>
+{% endblock %}
+
+{% block content %}
+    <h2>Employee Spend Summary</h2>
+
+    <form method="get" class="row">
+      <select name="employee_id">
+        <option value="">Select Employee</option>
+        {% for e in employees %}
+          <option value="{{ e.id }}" {% if employee and employee.id == e.id %}selected{% endif %}>
+            {{ e.name }}
+          </option>
+        {% endfor %}
+      </select>
+      <button type="submit">Show Summary</button>
+    </form>
+
+    {% if employee %}
+      <h3>Employee: {{ employee.name }}</h3>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Range</th>
+            <th>From Date</th>
+            <th>Total Spend (SAR)</th>
+            <th>Allocated Lines</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in rows %}
+            <tr>
+              <td>{{ r.label }}</td>
+              <td>{{ r.start_date }}</td>
+              <td>
+                {% if r.lines_count == 0 %}
+                  0.00 <span class="muted">(no data)</span>
+                {% else %}
+                  {{ r.total }}
+                {% endif %}
+              </td>
+              <td>{{ r.lines_count }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <p class="muted">
+        Note: totals are based only on <b>lines allocated</b> to this employee.
+      </p>
+    {% endif %}
+{% endblock %}

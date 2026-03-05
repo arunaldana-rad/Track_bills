@@ -1,0 +1,359 @@
+/* billing/static/billing/app.css */
+
+/* ---------- Theme ---------- */
+:root{
+  --text: #0b1220;
+  --muted: rgba(11,18,32,.65);
+
+  --glass-bg1: rgba(255,255,255,.12);
+  --glass-bg2: rgba(255,255,255,.18);
+  --glass-border: rgba(255,255,255,.22);
+
+  --shadow: 0 18px 55px rgba(0,0,0,.25);
+  --shadow-soft: 0 10px 24px rgba(0,0,0,.12);
+
+  --radius-xl: 22px;
+  --radius-lg: 16px;
+  --radius-md: 12px;
+}
+
+*{ box-sizing: border-box; }
+html, body{ height:100%; }
+
+body{
+  margin:0;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color: var(--text);
+  background: #0a1020;
+}
+
+/* Background layer */
+.app-bg{
+  min-height: 100vh;
+  background:
+    radial-gradient(1200px 700px at 20% 10%, rgba(255,255,255,.18), transparent 55%),
+    radial-gradient(900px 600px at 85% 25%, rgba(90,160,255,.18), transparent 50%),
+    linear-gradient(180deg, rgba(10,16,32,.70), rgba(10,16,32,.78)),
+    var(--page-bg, none);
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+
+/* Per-page backgrounds (optional) */
+.page-default { --page-bg: url("/static/billing/img/refinery.jpg"); }
+.page-login   { --page-bg: url("/static/billing/img/login.jpg"); }
+
+/* ---------- Layout ---------- */
+.container{
+  width: min(1200px, calc(100% - 36px));
+  margin: 0 auto;
+  padding: 18px 0 42px 0;
+}
+
+/* ---------- Topbar ---------- */
+.topbar{
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.08));
+  border-bottom: 1px solid rgba(255,255,255,.18);
+}
+
+.topbar-inner{
+  width: min(1200px, calc(100% - 36px));
+  margin: 0 auto;
+  padding: 14px 0;
+  display:flex;
+  align-items:center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.brand{
+  display:flex;
+  align-items:center;
+  gap: 12px;
+  font-weight: 850;
+  letter-spacing: .2px;
+  color: rgba(255,255,255,.92);
+}
+.brand .logo-dot{
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: #6ea8ff;
+  box-shadow: 0 0 0 6px rgba(110,168,255,.20);
+}
+
+.top-actions{
+  display:flex;
+  align-items:center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Pills + Buttons */
+.pill{
+  display:inline-flex;
+  align-items:center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.20);
+  background: rgba(255,255,255,.10);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: rgba(255,255,255,.92);
+  font-size: 13px;
+}
+
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,.22);
+  background: rgba(255,255,255,.12);
+  color: rgba(255,255,255,.95);
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform .06s ease, background .15s ease;
+  font-weight: 750;
+}
+
+.btn:hover{ background: rgba(255,255,255,.18); }
+.btn:active{ transform: translateY(1px); }
+
+.btn-danger{
+  border-color: rgba(255,120,120,.35);
+  background: rgba(255,120,120,.12);
+}
+
+.btn-primary{
+  border-color: rgba(110,168,255,.35);
+  background: rgba(110,168,255,.20);
+}
+
+/* ---------- Glass ---------- */
+.glass{
+  background: linear-gradient(180deg, var(--glass-bg2), var(--glass-bg1));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.panel{ padding: 16px; }
+
+/* Cards */
+.card{
+  background: rgba(255,255,255,.12);
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-soft);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  padding: 18px;
+}
+
+.card h3{
+  margin:0 0 8px 0;
+  color: rgba(255,255,255,.96);
+  font-size: 18px;
+  font-weight: 850;
+  letter-spacing: .1px;
+}
+
+.card p{
+  margin:0 0 12px 0;
+  color: rgba(255,255,255,.78);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+/* Headings */
+.page-title{
+  margin: 18px 0 6px 0;
+  font-size: 44px;
+  letter-spacing: .2px;
+  color: rgba(255,255,255,.92);
+  font-weight: 900;
+}
+.page-subtitle{
+  margin: 0 0 18px 0;
+  color: rgba(255,255,255,.75);
+  font-size: 15px;
+}
+
+/* Dashboard grid */
+.grid{
+  display:grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+@media (max-width: 1100px){ .grid{ grid-template-columns: repeat(2, minmax(0,1fr)); } }
+@media (max-width: 640px){ .grid{ grid-template-columns: 1fr; } }
+
+/* Forms */
+.form-row{
+  display:flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+label{ color: rgba(255,255,255,.92); }
+
+input, select, textarea{
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,.22);
+  background: rgba(255,255,255,.10);
+  color: rgba(255,255,255,.92);
+  outline: none;
+}
+
+input::placeholder, textarea::placeholder{ color: rgba(255,255,255,.55); }
+
+/* Tables (IMPORTANT: no overflow hidden — it breaks select2 dropdown) */
+table{
+  width:100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin-top: 12px;
+  border-radius: 16px;
+}
+
+th, td{
+  border-bottom: 1px solid rgba(255,255,255,.14);
+  padding: 10px 10px;
+  vertical-align: top;
+  color: rgba(255,255,255,.86);
+}
+
+th{
+  background: rgba(255,255,255,.10);
+  text-align:left;
+  font-weight: 800;
+  color: rgba(255,255,255,.92);
+}
+
+tr:hover td{ background: rgba(255,255,255,.06); }
+
+.hint{ color: rgba(255,255,255,.72); font-size: 13px; }
+.link{ color: rgba(200,230,255,.95); text-decoration: none; }
+.link:hover{ text-decoration: underline; }
+
+.pagination{
+  margin-top: 14px;
+  display:flex;
+  gap: 10px;
+  align-items:center;
+  flex-wrap: wrap;
+  color: rgba(255,255,255,.78);
+}
+
+/* Rounded Back/Home pill */
+.action-pill{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.10);
+  border: 1px solid rgba(255,255,255,.22);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.pill-link{
+  text-decoration:none;
+  font-weight: 800;
+  color: rgba(255,255,255,.92);
+}
+.pill-link:hover{ text-decoration: underline; }
+.pill-sep{ opacity:.55; color: rgba(255,255,255,.75); }
+
+/* ---------- Select2 FIXES (this is the main part) ---------- */
+
+/* Force select2 controls to stay inside columns */
+.select2-container{
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+/* Make dropdown appear above everything */
+.select2-container--open{
+  z-index: 99999 !important;
+}
+.select2-dropdown{
+  z-index: 99999 !important;
+}
+
+/* Dropdown background */
+.select2-container--default .select2-dropdown{
+  background: rgba(20, 26, 40, .96) !important;
+  border: 1px solid rgba(255,255,255,.18) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Show many options */
+.select2-container--default .select2-results > .select2-results__options{
+  max-height: 320px !important;
+  overflow-y: auto !important;
+}
+
+/* Option styling */
+.select2-container--default .select2-results__option{
+  padding: 8px 12px !important;
+  line-height: 1.2 !important;
+  font-size: 14px;
+  color: rgba(255,255,255,.92) !important;
+}
+
+/* Highlight */
+.select2-container--default .select2-results__option--highlighted.select2-results__option--selectable{
+  background: rgba(110,168,255,.25) !important;
+  color: #fff !important;
+}
+
+/* Search input inside dropdown */
+.select2-container--default .select2-search--dropdown .select2-search__field{
+  background: rgba(255,255,255,.10) !important;
+  border: 1px solid rgba(255,255,255,.18) !important;
+  border-radius: 12px !important;
+  color: rgba(255,255,255,.92) !important;
+  padding: 10px 12px !important;
+  outline: none !important;
+}
+
+/* ===== Fix native <select> dropdown options being white/blank ===== */
+
+/* The closed select control */
+select{
+  background: rgba(255,255,255,.10) !important;
+  color: rgba(255,255,255,.92) !important;
+  border: 1px solid rgba(255,255,255,.22) !important;
+}
+
+/* The opened dropdown list options (works in most browsers) */
+select option,
+select optgroup{
+  background-color: #0f172a !important; /* dark */
+  color: #ffffff !important;           /* visible text */
+}
+
+/* When an option is hovered/selected (browser support varies) */
+select option:checked{
+  background-color: #1e293b !important;
+  color: #ffffff !important;
+}

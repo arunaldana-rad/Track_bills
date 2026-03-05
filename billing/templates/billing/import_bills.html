@@ -1,0 +1,62 @@
+{% extends "billing/base.html" %}
+
+{% block title %}Import Bills{% endblock %}
+
+{% block content %}
+  <div class="glass panel">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:14px; flex-wrap:wrap;">
+      <div>
+        <div class="page-title" style="font-size:34px; margin:0;">Import Historical Bills</div>
+        <div class="page-subtitle" style="margin:6px 0 0 0;">
+          Upload Excel/CSV using your template and review the import report.
+        </div>
+      </div>
+
+      <div class="action-pill">
+        <a class="pill-link" href="{% url 'bill_list' %}">← Back to search</a>
+        <span class="pill-sep">|</span>
+        <a class="pill-link" href="{% url 'dashboard' %}">🏠 Home</a>
+      </div>
+    </div>
+
+    {% if messages %}
+      {% for m in messages %}
+        <div class="msg" style="margin-top:12px;">{{ m }}</div>
+      {% endfor %}
+    {% endif %}
+
+    <div class="card" style="margin-top: 14px;">
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button class="btn btn-primary" type="submit">Upload & Import</button>
+      </form>
+    </div>
+
+    {% if report %}
+      <div class="card" style="margin-top: 14px;">
+        <h3 style="margin-top:0;">Import Report</h3>
+        <div class="hint">Inserted: <b>{{ report.inserted }}</b> | Failed: <b>{{ report.failed }}</b></div>
+
+        {% if report.errors %}
+          <table style="margin-top:12px;">
+            <thead>
+              <tr>
+                <th style="width:120px;">Row</th>
+                <th>Error</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row, err in report.errors %}
+                <tr>
+                  <td>{{ row }}</td>
+                  <td>{{ err }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}

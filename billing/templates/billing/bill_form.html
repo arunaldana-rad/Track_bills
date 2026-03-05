@@ -1,0 +1,313 @@
+{% load static %}
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{% if mode == "create" %}Add Bill{% else %}Edit Bill{% endif %}</title>
+
+    <!-- Global theme -->
+    <link rel="stylesheet" href="{% static 'billing/app.css' %}">
+
+    <!-- jQuery + DAL (keep order: jQuery first) -->
+    <script src="{% static 'admin/js/vendor/jquery/jquery.min.js' %}"></script>
+    <link href="{% static 'autocomplete_light/select2.css' %}" rel="stylesheet">
+    <script src="{% static 'autocomplete_light/select2.js' %}"></script>
+    <script src="{% static 'autocomplete_light/autocomplete_light.js' %}"></script>
+    <script src="{% static 'autocomplete_light/i18n/en.js' %}"></script>
+
+    {{ form.media }}
+    {{ formset.media }}
+
+    <style>
+      /* Page-specific helpers (small) */
+      .msg {
+        padding: 10px 12px;
+        border-radius: 14px;
+        border: 1px solid rgba(255,255,255,.22);
+        background: rgba(255,255,255,.10);
+        color: rgba(255,255,255,.92);
+        margin: 12px 0;
+      }
+      .msg.error{
+        border-color: rgba(255,120,120,.35);
+        background: rgba(255,120,120,.12);
+        color: rgba(255,255,255,.95);
+      }
+
+      .header-grid{
+        display:flex;
+        align-items:flex-start;
+        justify-content:space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+
+      .sub-actions{
+        display:flex;
+        align-items:center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .grid-2{
+        display:grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      @media (max-width: 900px){
+        .grid-2{ grid-template-columns: 1fr; }
+      }
+
+      .field label{
+        display:block;
+        font-weight: 800;
+        margin-bottom: 6px;
+        color: rgba(255,255,255,.92);
+      }
+
+      /* Hide DELETE checkbox but keep it in DOM */
+      .delete-cell input[type="checkbox"]{ display:none !important; }
+
+      .trash-btn{
+        border: 1px solid rgba(255,255,255,.22);
+        background: rgba(255,255,255,.12);
+        color: rgba(255,255,255,.95);
+        border-radius: 12px;
+        padding: 8px 10px;
+        cursor: pointer;
+        font-size: 16px;
+        line-height: 1;
+      }
+      .trash-btn:hover{ background: rgba(255,255,255,.18); }
+
+      tr.row-deleting{ display:none !important; }
+
+      /* IMPORTANT: fixed table layout + no clipping */
+      table.line-table{
+        table-layout: fixed;
+        width:100%;
+        overflow: visible; /* critical: avoid clipping select2 dropdown */
+      }
+      table.line-table td{
+        overflow: visible;  /* critical */
+        position: relative; /* helps select2 calculations inside cells */
+      }
+      table.line-table td input,
+      table.line-table td select,
+      table.line-table td textarea{
+        width:100%;
+      }
+
+      /* Make select2 always fit its column */
+      .line-table .select2-container{
+        width:100% !important;
+        min-width: 0 !important;
+      }
+
+      /* Select2 selection match theme */
+      .select2-container--default .select2-selection--single{
+        height: 44px;
+        border-radius: 12px;
+        border: 1px solid rgba(255,255,255,.22);
+        background: rgba(255,255,255,.10);
+      }
+      .select2-container--default .select2-selection--single .select2-selection__rendered{
+        line-height: 42px;
+        color: rgba(255,255,255,.92);
+      }
+      .select2-container--default .select2-selection--single .select2-selection__arrow{
+        height: 42px;
+      }
+    </style>
+  </head>
+
+  <body class="page-default">
+    <div class="app-bg">
+      <div class="container">
+        <div class="glass panel">
+          <div class="header-grid">
+            <div>
+              <div class="page-title" style="font-size:34px; margin:0;">
+                {% if bill %}Edit Bill{% else %}Add Bill{% endif %}
+              </div>
+              <div class="page-subtitle" style="margin:6px 0 0 0;">
+                Bill header + line items + allocations
+              </div>
+            </div>
+
+            <div class="sub-actions">
+              <div class="action-pill">
+                <a class="pill-link" href="{% url 'bill_list' %}">← Back to search</a>
+                <span class="pill-sep">|</span>
+                <a class="pill-link" href="{% url 'dashboard' %}">🏠 Home</a>
+                {% if mode == "edit" %}
+                  <span class="pill-sep">|</span>
+                  <a class="pill-link" href="{% url 'bill_detail' bill.id %}">View</a>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          {% if messages %}
+            {% for m in messages %}
+              <div class="msg">{{ m }}</div>
+            {% endfor %}
+          {% endif %}
+
+          <form id="bill-form" method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <h3 style="margin: 10px 0 10px 0; color: rgba(255,255,255,.95);">Bill Header</h3>
+
+            <div class="grid-2">
+              <div class="field">
+                <label>Bill No</label>
+                {{ form.bill_no }}
+              </div>
+
+              <div class="field">
+                <label>Bill Date</label>
+                {{ form.bill_date }}
+              </div>
+
+              <div class="field">
+                <label>Vendor</label>
+                {{ form.vendor }}
+              </div>
+
+              <div class="field">
+                <label>Purchaser/Employee</label>
+                {{ form.purchaser_employee }}
+              </div>
+
+              <div class="field">
+                <label>Bill Type</label>
+                {{ form.bill_type }}
+              </div>
+
+              <div class="field">
+                <label>VAT Enabled (Bill Level)</label>
+                {{ form.vat_applicable }}
+                <div class="hint" style="margin-top:6px;">If disabled, all line VAT becomes 0.</div>
+              </div>
+
+              <div class="field">
+                <label>VAT Rate (%)</label>
+                {{ form.vat_rate }}
+              </div>
+
+              <div class="field">
+                <label>Discount (SAR)</label>
+                {{ form.discount_amount }}
+              </div>
+            </div>
+
+            <h3 style="margin: 16px 0 10px 0; color: rgba(255,255,255,.95);">Attachments</h3>
+            <input type="file" name="attachments" multiple>
+
+            {% if mode == "edit" and bill.attachments.all %}
+              <div class="hint" style="margin-top:10px;">Existing attachments:</div>
+              <ul style="margin: 10px 0 0 18px; color: rgba(255,255,255,.86);">
+                {% for a in bill.attachments.all %}
+                  <li><a class="link" href="{{ a.file.url }}" target="_blank">Attachment {{ forloop.counter }}</a></li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+
+            <h3 style="margin: 18px 0 10px 0; color: rgba(255,255,255,.95);">Line Items</h3>
+
+            {{ formset.management_form }}
+
+            <table class="line-table">
+              <colgroup>
+                <col style="width:28%">
+                <col style="width:7%">
+                <col style="width:10%">
+                <col style="width:6%">
+                <col style="width:18%">
+                <col style="width:18%">
+                <col style="width:10%">
+                <col style="width:3%">
+              </colgroup>
+
+              <thead>
+                <tr>
+                  <th>Item Details</th>
+                  <th>Qty</th>
+                  <th>Unit Price</th>
+                  <th>VAT?</th>
+                  <th>Vehicle</th>
+                  <th>Employee</th>
+                  <th>Remarks</th>
+                  <th style="text-align:center;">Del</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {% for f in formset %}
+                  <tr>
+                    <td>{{ f.item_details }}{{ f.id }}</td>
+                    <td>{{ f.qty }}</td>
+                    <td>{{ f.unit_price }}</td>
+                    <td style="text-align:center;">{{ f.vat_applicable }}</td>
+                    <td>{{ f.vehicle }}</td>
+                    <td>{{ f.employee }}</td>
+                    <td>{{ f.line_remarks }}</td>
+
+                    <td class="delete-cell" style="text-align:center;">
+                      {% if f.DELETE %}
+                        {{ f.DELETE }}
+                        <button type="button" class="trash-btn" title="Delete line" onclick="deleteLineRow(this)">🗑️</button>
+                      {% endif %}
+                    </td>
+                  </tr>
+
+                  {% if f.non_field_errors %}
+                    <tr>
+                      <td colspan="8" class="msg error">{{ f.non_field_errors }}</td>
+                    </tr>
+                  {% endif %}
+                {% endfor %}
+              </tbody>
+            </table>
+
+            {% if form.errors %}
+              <div class="msg error" style="margin-top:14px;">
+                {{ form.errors }}
+              </div>
+            {% endif %}
+
+            <div class="actions" style="margin-top: 16px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+              <button class="btn btn-primary" type="submit">Save</button>
+
+              {% if mode == "edit" %}
+                <a class="btn btn-danger" href="{% url 'bill_delete' bill.id %}">Delete Bill</a>
+              {% endif %}
+            </div>
+
+            <div class="hint" style="margin-top: 12px;">
+              Tip: To add more line rows, save once — the page reloads and you can continue adding.
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      function deleteLineRow(btn){
+        const tr = btn.closest("tr");
+        if(!tr) return;
+
+        const del = tr.querySelector('input[type="checkbox"][name$="-DELETE"]');
+        if(del){
+          del.checked = true;
+          tr.classList.add("row-deleting");
+        }
+        const form = document.getElementById("bill-form");
+        if(form){ form.submit(); }
+      }
+    </script>
+  </body>
+</html>

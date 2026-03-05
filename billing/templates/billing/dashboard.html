@@ -1,0 +1,254 @@
+{% extends "billing/base.html" %}
+{% load static %}
+
+{% block title %}Dashboard — TrackBills{% endblock %}
+
+{% block body_class %}page-default{% endblock %}
+
+{% block extra_head %}
+<style>
+  /* --- Dashboard-only styles (do NOT override global .card/.btn/.grid) --- */
+  .dash-wrap{ max-width: 1200px; margin: 0 auto; }
+
+  .dash-head{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin: 10px 0 14px;
+  }
+
+  .dash-title{
+    margin:0;
+    font-size: 40px;
+    line-height: 1.05;
+    color: rgba(255,255,255,.92);
+    font-weight: 900;
+    letter-spacing: .2px;
+  }
+
+  .dash-sub{
+    margin-top: 6px;
+    color: rgba(255,255,255,.72);
+    font-size: 14px;
+  }
+
+  .dash-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.22);
+    background: rgba(255,255,255,.10);
+    color: rgba(255,255,255,.92);
+    font-size: 12px;
+    font-weight: 800;
+    margin-left: 10px;
+  }
+
+  .dash-grid{
+    display:grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 14px;
+  }
+  @media (max-width: 1100px){ .dash-grid{ grid-template-columns: repeat(2, minmax(0,1fr)); } }
+  @media (max-width: 640px){ .dash-grid{ grid-template-columns: 1fr; } }
+
+  .dash-card{
+    position: relative;
+    padding: 18px;
+    border-radius: 22px;
+    border: 1px solid rgba(255,255,255,.20);
+    background:
+      radial-gradient(800px 260px at 25% 0%, rgba(110,168,255,.22), transparent 55%),
+      radial-gradient(700px 240px at 95% 10%, rgba(255,255,255,.14), transparent 60%),
+      rgba(255,255,255,.10);
+    box-shadow: 0 18px 45px rgba(0,0,0,.18);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    overflow: hidden;
+    min-height: 190px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+  }
+
+  .dash-card::after{
+    content:"";
+    position:absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255,255,255,.06), transparent 40%);
+    pointer-events:none;
+  }
+
+  .dash-top{
+    display:flex;
+    align-items:flex-start;
+    gap: 12px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .dash-ico{
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size: 20px;
+    background: rgba(255,255,255,.14);
+    border: 1px solid rgba(255,255,255,.20);
+    box-shadow: 0 10px 22px rgba(0,0,0,.14);
+    flex: 0 0 auto;
+  }
+
+  .dash-card h3{
+    margin: 0;
+    font-size: 18px;
+    font-weight: 900;
+    color: rgba(255,255,255,.94);
+    letter-spacing: .1px;
+  }
+
+  .dash-card p{
+    margin: 6px 0 0 0;
+    color: rgba(255,255,255,.76);
+    font-size: 14px;
+    line-height: 1.35;
+    max-width: 42ch;
+  }
+
+  .dash-actions{
+    display:flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .dash-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,.22);
+    background: rgba(255,255,255,.12);
+    color: rgba(255,255,255,.95);
+    text-decoration:none;
+    font-weight: 850;
+    transition: transform .06s ease, background .15s ease;
+    cursor:pointer;
+  }
+  .dash-btn:hover{ background: rgba(255,255,255,.18); }
+  .dash-btn:active{ transform: translateY(1px); }
+
+  .dash-btn.primary{
+    border-color: rgba(110,168,255,.38);
+    background: rgba(110,168,255,.22);
+  }
+
+  .dash-danger{
+    margin-top: 10px;
+    color: rgba(255,170,170,.95);
+    font-weight: 700;
+    position: relative;
+    z-index: 1;
+  }
+
+  .dash-tip{
+    margin-top: 14px;
+    color: rgba(255,255,255,.70);
+    font-size: 13.5px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+  <div class="dash-wrap">
+    <div class="dash-head">
+      <div>
+        <h1 class="dash-title">Dashboard</h1>
+      </div>
+    </div>
+
+    <div class="dash-grid">
+      <!-- Search -->
+      <div class="dash-card">
+        <div class="dash-top">
+          <div class="dash-ico">🔎</div>
+          <div>
+            <h3>Search Bills</h3>
+            <p>Search by door number, keywords, vendor, bill no, date range, VAT, etc.</p>
+          </div>
+        </div>
+        <div class="dash-actions">
+          <a class="dash-btn primary" href="{% url 'bill_list' %}">Open Search</a>
+        </div>
+      </div>
+
+      <!-- Add -->
+      <div class="dash-card">
+        <div class="dash-top">
+          <div class="dash-ico">➕</div>
+          <div>
+            <h3>Add Bill</h3>
+            <p>Create a new bill with line items and allocations.</p>
+          </div>
+        </div>
+
+        {% if can_edit %}
+          <div class="dash-actions">
+            <a class="dash-btn primary" href="{% url 'bill_create' %}">Add Bill</a>
+          </div>
+        {% else %}
+          <div class="dash-danger">You don’t have permission to add bills.</div>
+        {% endif %}
+      </div>
+
+      <!-- Import -->
+      <div class="dash-card">
+        <div class="dash-top">
+          <div class="dash-ico">⬆️</div>
+          <div>
+            <h3>Import Bills</h3>
+            <p>Import historical bills from Excel/CSV using your template.</p>
+          </div>
+        </div>
+
+        {% if can_edit %}
+          <div class="dash-actions">
+            <a class="dash-btn primary" href="{% url 'import_bills' %}">Import</a>
+          </div>
+        {% else %}
+          <div class="dash-danger">You don’t have permission to import.</div>
+        {% endif %}
+      </div>
+
+      <!-- Spend -->
+      <div class="dash-card">
+        <div class="dash-top">
+          <div class="dash-ico">📊</div>
+          <div>
+            <h3>Spend Summary</h3>
+            <p>Check vehicle or employee spend totals (30d → 20y).</p>
+          </div>
+        </div>
+        <div class="dash-actions">
+          <a class="dash-btn" href="{% url 'vehicle_summary' %}">Vehicle Summary</a>
+          <a class="dash-btn" href="{% url 'employee_summary' %}">Employee Summary</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="dash-tip">
+      Tip: Start with <b>Search Bills</b>. You can export and print from filtered results.
+    </div>
+  </div>
+{% endblock %}

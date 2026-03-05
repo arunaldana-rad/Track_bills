@@ -1,0 +1,132 @@
+{% extends "billing/base.html" %}
+{% block title %}Bills — TrackBills{% endblock %}
+
+{% block content %}
+  <div class="page-title" style="margin-top:0;">Search</div>
+  <div class="page-subtitle">Filter and browse bills. Export/print from filtered results.</div>
+
+  <div class="glass panel">
+    <form method="get">
+      <div class="form-row">
+        <input name="door" placeholder="Door Number" value="{{ filters.door }}">
+        <input name="q" placeholder="Keyword (e.g. puncture, tire)" value="{{ filters.q }}">
+        <input name="bill_no" placeholder="Bill No" value="{{ filters.bill_no }}">
+        <input name="vendor" placeholder="Vendor" value="{{ filters.vendor }}">
+        <input name="purchaser" placeholder="Purchaser/Employee" value="{{ filters.purchaser }}">
+      </div>
+
+      <div class="form-row">
+        <select name="bill_type">
+          <option value="">All Types</option>
+          <option value="VEHICLE" {% if filters.bill_type == "VEHICLE" %}selected{% endif %}>Vehicle</option>
+          <option value="EMPLOYEE" {% if filters.bill_type == "EMPLOYEE" %}selected{% endif %}>Employee</option>
+          <option value="OFFICE" {% if filters.bill_type == "OFFICE" %}selected{% endif %}>Office</option>
+          <option value="SALARY" {% if filters.bill_type == "SALARY" %}selected{% endif %}>Salary</option>
+          <option value="ADVANCE_SALARY" {% if filters.bill_type == "ADVANCE_SALARY" %}selected{% endif %}>Advance Salary</option>
+          <option value="OTHER" {% if filters.bill_type == "OTHER" %}selected{% endif %}>Other</option>
+        </select>
+
+        <select name="vat">
+          <option value="">VAT (All)</option>
+          <option value="yes" {% if filters.vat == "yes" %}selected{% endif %}>VAT Yes</option>
+          <option value="no" {% if filters.vat == "no" %}selected{% endif %}>VAT No</option>
+        </select>
+
+        <input type="date" name="from" value="{{ filters.from }}">
+        <input type="date" name="to" value="{{ filters.to }}">
+
+        <button class="btn btn-primary" type="submit">Search</button>
+        <a class="btn" href="/bills/">Reset</a>
+
+        {% if filters.door %}
+          <a class="btn" href="{% url 'vehicle_summary' %}?door={{ filters.door|urlencode }}">Summary for {{ filters.door }}</a>
+        {% endif %}
+
+      <a class="btn" href="{% url 'export_bills_excel' %}?{{ request.GET.urlencode }}">Export Excel</a>
+      <a class="btn" href="{% url 'export_bills_pdf_simple' %}?{{ request.GET.urlencode }}">Export PDF</a>   
+      <a class="btn" href="{% url 'export_bills_pdf' %}?{{ request.GET.urlencode }}">Export PDF Grouped</a>   
+      </div>
+
+      <div class="hint">
+        Tip: Search Door Number = <b>554</b> + Keyword = <b>puncture</b> to see only puncture-related bills for that vehicle.
+      </div>
+    </form>
+
+    {% if can_edit %}
+      <div style="margin-top:12px;">
+        <a class="btn btn-primary" href="{% url 'bill_create' %}">➕ Add New Bill</a>
+      </div>
+    {% endif %}
+  </div>
+
+  {% if page_obj.object_list %}
+    <div class="glass panel" style="margin-top:16px;">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Date</th>
+            <th>Bill No</th>
+            <th>Vendor</th>
+            <th>Purchaser</th>
+            <th>Type</th>
+            <th>VAT</th>
+            <th>Discount</th>
+            <th>Total (SAR)</th>
+            {% if can_edit %}<th>Actions</th>{% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in page_obj.object_list %}
+            <tr>
+              <td><a class="link" href="{% url 'bill_detail' b.id %}?q={{ filters.q|urlencode }}">{{ b.id }}</a></td>
+              <td>{{ b.bill_date|date:"d-m-Y" }}</td>
+              <td>{{ b.bill_no }}</td>
+
+              <td>
+                {% if b.vendor %}{{ b.vendor }}
+                {% elif b.vendor_name_raw %}{{ b.vendor_name_raw }}
+                {% else %}-{% endif %}
+              </td>
+
+              <td>
+                {% if b.purchaser_employee %}{{ b.purchaser_employee }}
+                {% elif b.purchaser_name_raw %}{{ b.purchaser_name_raw }}
+                {% else %}-{% endif %}
+              </td>
+
+              <td>{{ b.get_bill_type_display }}</td>
+              <td>{% if b.vat_applicable %}Yes{% else %}No{% endif %}</td>
+              <td>{{ b.discount_amount }}</td>
+              <td>{{ b.total_amount }}</td>
+
+              {% if can_edit %}
+                <td>
+                  <a class="link" href="{% url 'bill_edit' b.id %}">Edit</a>
+                  |
+                  <a class="link" href="{% url 'bill_delete' b.id %}">Delete</a>
+                </td>
+              {% endif %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <div class="pagination">
+        {% if page_obj.has_previous %}
+          <a class="btn" href="?{% for k,v in filters.items %}{% if v %}{{k}}={{v|urlencode}}&{% endif %}{% endfor %}page={{ page_obj.previous_page_number }}">Prev</a>
+        {% endif %}
+
+        <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+
+        {% if page_obj.has_next %}
+          <a class="btn" href="?{% for k,v in filters.items %}{% if v %}{{k}}={{v|urlencode}}&{% endif %}{% endfor %}page={{ page_obj.next_page_number }}">Next</a>
+        {% endif %}
+      </div>
+    </div>
+  {% else %}
+    <div class="glass panel" style="margin-top:16px;">
+      <b style="color:rgba(255,255,255,.92);">No results found.</b>
+    </div>
+  {% endif %}
+{% endblock %}

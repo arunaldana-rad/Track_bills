@@ -1,0 +1,63 @@
+{% extends "billing/base.html" %}
+
+{% block title %}Bills{% endblock %}
+
+{% block extra_css %}
+<style>
+  .row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  input, select { padding: 6px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; background:#fff; }
+  th, td { border: 1px solid #ddd; padding: 8px; }
+  th { background: #f5f5f5; text-align: left; }
+  .pagination { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .hint { color: #666; font-size: 13px; }
+</style>
+{% endblock %}
+
+{% block content %}
+    <h2>Vehicle Spend Summary</h2>
+
+    <form method="get" class="row">
+      <input name="door" placeholder="Enter Door Number" value="{{ door }}">
+      <button type="submit">Show Summary</button>
+    </form>
+
+    {% if door and not has_lines %}
+      <p class="muted"><b>No spend found</b> for door number: {{ door }}</p>
+    {% endif %}
+
+    {% if door and rows %}
+      <h3>Door Number: {{ door }}</h3>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Range</th>
+            <th>From Date</th>
+            <th>Total Spend (SAR)</th>
+            <th>Allocated Lines</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in rows %}
+            <tr>
+              <td>{{ r.label }}</td>
+              <td>{{ r.start_date|date:"d-m-Y" }}</td>
+              <td>
+                {% if r.lines_count == 0 %}
+                  0.00 <span class="muted">(no data)</span>
+                {% else %}
+                  {{ r.total }}
+                {% endif %}
+              </td>
+              <td>{{ r.lines_count }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <p class="muted">
+        Note: totals are based on lines either allocated to this door number OR imported with exact Details = this door number.
+      </p>
+    {% endif %}
+{% endblock %}

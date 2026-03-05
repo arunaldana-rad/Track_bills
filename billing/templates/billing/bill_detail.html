@@ -1,0 +1,268 @@
+{% extends "billing/base.html" %}
+
+{% block title %}Bill #{{ bill.id }} — TrackBills{% endblock %}
+
+{% block body_class %}page-default{% endblock %}
+
+{% block extra_head %}
+<style>
+  /* Keep styles local to this page */
+  .bill-wrap{ width: 100%; }
+
+  .bill-head{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .bill-title{
+    margin:0;
+    color: rgba(255,255,255,.95);
+    font-size: 34px;
+    font-weight: 900;
+    letter-spacing: .2px;
+  }
+
+  .bill-sub{
+    margin-top: 6px;
+    color: rgba(255,255,255,.75);
+    font-size: 14px;
+  }
+
+  .meta-grid{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 18px;
+    margin-top: 14px;
+  }
+  @media (max-width: 900px){
+    .meta-grid{ grid-template-columns: 1fr; }
+  }
+
+  .meta-item{
+    color: rgba(255,255,255,.88);
+    line-height: 1.35;
+  }
+  .meta-item b{
+    color: rgba(255,255,255,.95);
+  }
+
+  .chip{
+    display:inline-flex;
+    align-items:center;
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.22);
+    background: rgba(255,255,255,.10);
+    color: rgba(255,255,255,.92);
+    font-weight: 800;
+    font-size: 13px;
+    margin-left: 10px;
+  }
+
+  /* table on glass */
+  .table-wrap{
+    margin-top: 10px;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,.18);
+    background: rgba(255,255,255,.06);
+  }
+
+  table.bill-table{
+    width:100%;
+    border-collapse: collapse;
+  }
+
+  .bill-table th, .bill-table td{
+    border-bottom: 1px solid rgba(255,255,255,.12);
+    padding: 10px 10px;
+    color: rgba(255,255,255,.88);
+    vertical-align: top;
+  }
+
+  .bill-table th{
+    background: rgba(255,255,255,.10);
+    color: rgba(255,255,255,.94);
+    font-weight: 900;
+    text-align:left;
+    white-space: nowrap;
+  }
+
+  .bill-table tr:hover td{
+    background: rgba(255,255,255,.06);
+  }
+
+  /* matching rows highlight */
+  .bill-table tr.match td{
+    background: rgba(110,168,255,.14);
+    box-shadow: inset 0 0 0 9999px rgba(110,168,255,.08);
+  }
+
+  .section-title{
+    margin: 18px 0 10px 0;
+    color: rgba(255,255,255,.95);
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: .1px;
+  }
+
+  .muted{
+    color: rgba(255,255,255,.72);
+    font-size: 13px;
+  }
+
+  .attach-list{
+    margin: 6px 0 0 18px;
+    color: rgba(255,255,255,.88);
+  }
+
+  .attach-list a{
+    color: rgba(200,230,255,.95);
+    text-decoration: none;
+  }
+  .attach-list a:hover{ text-decoration: underline; }
+</style>
+{% endblock %}
+
+{% block content %}
+  <div class="glass panel bill-wrap">
+    <div class="bill-head">
+      <div>
+        <h2 class="bill-title">
+          Bill #{{ bill.id }}
+          <span class="chip">{{ bill.get_bill_type_display }}</span>
+        </h2>
+
+        {% if keyword %}
+          <div class="bill-sub">
+            Highlighting lines matching: <b style="color:rgba(255,255,255,.95);">{{ keyword }}</b>
+          </div>
+        {% else %}
+          <div class="bill-sub">Bill details + line items + attachments</div>
+        {% endif %}
+      </div>
+
+      <div class="action-pill">
+        <a class="pill-link" href="{% url 'bill_list' %}">← Back to search</a>
+        <span class="pill-sep">|</span>
+        <a class="pill-link" href="{% url 'dashboard' %}">🏠 Home</a>
+        {% if can_edit %}
+          <span class="pill-sep">|</span>
+          <a class="pill-link" href="{% url 'bill_edit' bill.id %}">Edit</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="meta-grid">
+      <div class="meta-item">
+        <b>Date:</b> {{ bill.bill_date|date:"d-m-Y" }}
+      </div>
+
+      <div class="meta-item">
+        <b>Bill No:</b> {{ bill.bill_no|default:"-" }}
+      </div>
+
+      <div class="meta-item">
+        <b>Vendor:</b>
+        {% if bill.vendor %}
+          {{ bill.vendor }}
+        {% elif bill.vendor_name_raw %}
+          {{ bill.vendor_name_raw }}
+        {% else %}
+          (Internal)
+        {% endif %}
+      </div>
+
+      <div class="meta-item">
+        <b>Purchaser:</b>
+        {% if bill.purchaser_employee %}
+          {{ bill.purchaser_employee }}
+        {% elif bill.purchaser_name_raw %}
+          {{ bill.purchaser_name_raw }}
+        {% else %}
+          -
+        {% endif %}
+      </div>
+
+      <div class="meta-item">
+        <b>Details:</b> {{ bill.details_raw|default:"-" }}
+      </div>
+
+      <div class="meta-item">
+        <b>Bill VAT Enabled:</b>
+        {% if bill.vat_applicable %}
+          Yes ({{ bill.vat_rate }}%)
+        {% else %}
+          No
+        {% endif %}
+      </div>
+
+      <div class="meta-item">
+        <b>Discount:</b> {{ bill.discount_amount }}
+      </div>
+
+      <div class="meta-item">
+        <b>Total:</b> {{ bill.total_amount }} SAR
+      </div>
+
+      <div class="meta-item" style="grid-column: 1 / -1;">
+        <b>Notes:</b> {{ bill.notes|default:"-" }}
+      </div>
+    </div>
+
+    <div class="section-title">Line Items</div>
+    <div class="table-wrap">
+      <table class="bill-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Item</th>
+            <th>Qty</th>
+            <th>Unit</th>
+            <th>Line Total</th>
+            <th>VAT</th>
+            <th>Vehicle</th>
+            <th>Employee</th>
+            <th>Remarks</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for line in bill.lines.all %}
+            <tr class="{% if line.id in matching_line_ids %}match{% endif %}">
+              <td>{{ forloop.counter }}</td>
+              <td>{{ line.item_details }}</td>
+              <td>{{ line.qty }}</td>
+              <td>{{ line.unit_price }}</td>
+              <td>{{ line.line_amount }}</td>
+              <td>
+                {% if bill.vat_applicable and line.vat_applicable %}
+                  {{ line.vat_amount }}
+                {% else %}
+                  -
+                {% endif %}
+              </td>
+              <td>{{ line.vehicle|default:"-" }}</td>
+              <td>{{ line.employee|default:"-" }}</td>
+              <td>{{ line.line_remarks|default:"-" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section-title">Attachments</div>
+    {% if bill.attachments.all %}
+      <ul class="attach-list">
+        {% for a in bill.attachments.all %}
+          <li><a href="{{ a.file.url }}" target="_blank">Attachment {{ forloop.counter }}</a></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="muted">No attachments.</div>
+    {% endif %}
+  </div>
+{% endblock %}
